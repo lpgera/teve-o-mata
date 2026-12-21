@@ -11,7 +11,8 @@
   },
   "type": "module",
   "scripts": {
-    "start": "node --env-file-if-exists=.env src/index.ts"
+    "start": "node --env-file-if-exists=.env src/index.ts",
+    "test": "node --test"
   },
   "author": "lpgera",
   "license": "MIT",

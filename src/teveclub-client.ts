@@ -4,37 +4,27 @@ const headers = {
   Referer: baseUrl,
 }
 
-const decoder = new TextDecoder('iso-8859-1')
+const decoder = new TextDecoder('iso-8859-2')
 
-const encodeObjectToIso8859FormData = (object: Record<string, string>) => {
-  const encodeIso8859 = (string: string) => {
-    const result = []
-    for (let i = 0; i < string.length; i++) {
-      const char = string.charCodeAt(i)
-      if (char < 128) {
-        if (char === 32) { // space
-          result.push('+')
-        } else if ((char >= 48 && char <= 57) || // 0-9
-          (char >= 65 && char <= 90) || // A-Z
-          (char >= 97 && char <= 122) || // a-z
-          char === 45 || char === 46 || char === 95 || char === 126) { // -._~
-          result.push(String.fromCharCode(char))
-        } else {
-          result.push('%' + char.toString(16).toUpperCase().padStart(2, '0'))
-        }
-      } else if (char <= 255) {
-        result.push('%' + char.toString(16).toUpperCase().padStart(2, '0'))
-      } else {
-        throw new Error(`Character out of iso-8859-1 range: ${char}`)
-      }
+// reverse mapping of characters to bytes for iso-8859-2 encoding
+const byteByCharacter = new Map(
+  Array.from({ length: 256 }, (_, byte) => [decoder.decode(Uint8Array.of(byte)), byte] as const),
+)
+
+const encodeIso88592 = (string: string) =>
+  string.replace(/[^\w.~-]/g, (char) => {
+    if (char === ' ') return '+'
+    const byte = byteByCharacter.get(char)
+    if (byte === undefined) {
+      throw new Error(`Character out of iso-8859-2 range: ${char.charCodeAt(0)}`)
     }
-    return result.join('')
-  }
+    return `%${byte.toString(16).toUpperCase().padStart(2, '0')}`
+  })
 
-  return Object.entries(object)
-    .map(([key, value]) => `${encodeIso8859(key)}=${encodeIso8859(value)}`)
+export const encodeObjectToIso88592FormData = (object: Record<string, string>) =>
+  Object.entries(object)
+    .map(([key, value]) => `${encodeIso88592(key)}=${encodeIso88592(value)}`)
     .join('&')
-}
 
 const url = (path: string) => new URL(path, baseUrl).toString()
 
@@ -49,7 +39,7 @@ export default () => {
         ...headers,
         'Content-type': 'application/x-www-form-urlencoded',
       },
-      body: encodeObjectToIso8859FormData({
+      body: encodeObjectToIso88592FormData({
         tevenev,
         pass,
         x: '34',
@@ -95,7 +85,7 @@ export default () => {
         Cookie: sessionCookie,
         'Content-type': 'application/x-www-form-urlencoded',
       },
-      body: encodeObjectToIso8859FormData(data),
+      body: encodeObjectToIso88592FormData(data),
     })
 
     if (!response.ok) {
