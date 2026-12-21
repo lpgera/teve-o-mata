@@ -19,7 +19,7 @@
   "dependencies": {
     "@lpgera/ts-env": "^1.2.8",
     "cheerio": "^1.2.0",
-    "cron": "^5.0.0"
+    "cron": "^5.0.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12"
