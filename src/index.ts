@@ -104,10 +104,12 @@ async function run() {
   }
 }
 
-const runOnInit = true
-const start = true
-
-const job = new CronJob(process.env.CRON_CONFIG || '0 0 5 * * *', run, null, start, null, null, runOnInit)
+const job = CronJob.from({
+  cronTime: process.env.CRON_CONFIG || '0 0 5 * * *',
+  onTick: run,
+  start: true,
+  runOnInit: true,
+})
 
 const exitHandler = async (signal: NodeJS.Signals) => {
   console.log(`Received ${signal}, exiting...`)
