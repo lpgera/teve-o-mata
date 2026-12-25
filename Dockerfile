@@ -8,4 +8,6 @@ RUN npm ci --omit=dev && npm cache clear --force
 
 COPY . .
 
+USER node
+
 CMD ["node", "src/index.ts"]
